@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>پنل مدیریت هوراوند مهرگستر</title>
+  <style>
+    @font-face { font-family: Rooyin; src: url('/assets/fonts/rooyin-regular.woff2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
+    @font-face { font-family: Rooyin; src: url('/assets/fonts/rooyin-bold.woff2') format('woff2'); font-style: normal; font-weight: 700; font-display: swap; }
+    body, body * { font-family: Rooyin, sans-serif !important; }
+    :root {
+      color-scheme: dark;
+      --bg: #080b0f;
+      --card: #10171d;
+      --card-hover: #151f27;
+      --border: #c5e0e512;
+      --accent: #9bd5d9;
+      --accent-soft: #9bd5d91b;
+      --text: #edf3f3;
+      --muted: #87969c;
+      --danger: #ff8e8e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { min-height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Vazirmatn", sans-serif;
+      min-height: 100vh;
+      background-image: radial-gradient(ellipse at 92% 0%, #1c4b5525 0%, transparent 34%),
+                        radial-gradient(ellipse at 0% 90%, #17333d1c 0%, transparent 38%);
+    }
+    button, input { font: inherit; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 32px 30px 56px; }
+
+    /* Login */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-box {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(145deg, #121c22, #0d1217 72%);
+      border: 1px solid #c5e0e51a;
+      border-radius: 28px;
+      padding: 44px 38px 36px;
+      text-align: center;
+      box-shadow: 0 30px 100px #0009, inset 0 1px #ffffff08;
+    }
+    .login-box .logo {
+      display: grid;
+      place-items: center;
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 22px;
+      border: 1px solid #9bd5d944;
+      border-radius: 20px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 30px;
+      box-shadow: 0 0 35px #9bd5d912;
+    }
+    .login-box h2 { font-weight: 600; font-size: 23px; margin-bottom: 7px; }
+    .login-box .sub { color: var(--muted); font-size: 13px; margin-bottom: 30px; }
+    .login-box input {
+      width: 100%;
+      background: #090e12;
+      border: 1px solid #ffffff18;
+      border-radius: 13px;
+      padding: 14px 16px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      margin-bottom: 14px;
+      text-align: center;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .login-box input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 42px;
+      background: #e7f0ef;
+      color: #0a1113;
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 17px;
+      font-weight: 600;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform .18s, background .18s, border-color .18s, opacity .18s;
+    }
+    .btn:hover { transform: translateY(-1px); background: #fff; }
+    .btn:disabled { opacity: .6; cursor: wait; transform: none; }
+    .login-box .btn { width: 100%; min-height: 48px; }
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid #9bd5d944;
+    }
+    .btn-outline:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .btn-danger {
+      background: #311b1d;
+      color: #ffc0bd;
+      border: 1px solid #ff8e8e25;
+    }
+    .btn-danger:hover { background: #482326; }
+    .error { color: var(--danger); font-size: 12px; margin-top: 12px; min-height: 18px; }
+    .hint { margin-top: 22px; font-size: 11px; color: #718087; line-height: 1.8; }
+
+    /* Panel */
+    .panel { display: none; }
+    .dashboard-nav {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: fit-content;
+      max-width: 100%;
+      margin-bottom: 27px;
+      padding: 6px;
+      overflow-x: auto;
+      background: #040608;
+      border: 1px solid #d2e7e70e;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px #0005;
+      animation: nav-in .55s ease both;
+    }
+    .dashboard-nav a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 39px;
+      padding: 0 16px;
+      border-radius: 11px;
+      color: #829096;
+      text-decoration: none;
+      font-size: 11px;
+      white-space: nowrap;
+      transition: color .2s, background .2s, transform .25s, font-size .25s, box-shadow .25s;
+    }
+    .dashboard-nav a:hover { color: #e9f4f3; background: #ffffff08; }
+    .dashboard-nav a.active { color: var(--accent); font-size: 13px; font-weight: 600; background: #131a1e; box-shadow: inset 0 0 0 1px #9bd5d91c, 0 4px 16px #0008; transform: scale(1.06); }
+    @keyframes nav-in { from { opacity: 0; transform: translateY(-9px); } to { opacity: 1; transform: translateY(0); } }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 7px 0 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header h1 { font-weight: 600; font-size: clamp(23px, 3vw, 30px); letter-spacing: -.04em; }
+    .header .sub { color: var(--muted); font-size: 12px; margin-top: 7px; }
+    .header .sub::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border-radius: 50%; background: #8ad5a8; box-shadow: 0 0 12px #8ad5a877; }
+    .header-actions { display: flex; align-items: center; gap: 9px; }
+    .brand-mark { display: grid; place-items: center; width: 42px; height: 42px; margin-left: 14px; border-radius: 14px; color: var(--accent); background: var(--accent-soft); border: 1px solid #9bd5d925; font-size: 22px; }
+    .header-title { display: flex; align-items: center; }
+    .eyebrow { color: var(--accent); font-size: 10px; letter-spacing: .12em; margin-bottom: 8px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 17px;
+      min-height: 126px;
+      background: linear-gradient(135deg, #131c22, #0e1419);
+      border: 1px solid var(--border);
+      border-radius: 19px;
+      padding: 22px;
+      box-shadow: inset 0 1px #ffffff08;
+    }
+    .stat::after { content: ""; position: absolute; left: -30px; bottom: -58px; width: 130px; height: 130px; border-radius: 50%; background: var(--accent-soft); filter: blur(25px); pointer-events: none; }
+    .stat-icon { position: relative; z-index: 1; display: grid; place-items: center; flex: 0 0 46px; height: 46px; border: 1px solid #9bd5d925; border-radius: 15px; color: var(--accent); background: #9bd5d911; font-size: 19px; }
+    .stat-copy { position: relative; z-index: 1; }
+    .stat b {
+      display: block;
+      font-size: 29px;
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--text);
+      margin-bottom: 7px;
+    }
+    .stat-copy span { font-size: 11px; color: var(--muted); }
+    .chart-card {
+      margin: 0 0 31px;
+      padding: 22px 23px 16px;
+      overflow: hidden;
+      background: linear-gradient(145deg, #0b1014, #070a0d 78%);
+      border: 1px solid #c5e0e512;
+      border-radius: 19px;
+      box-shadow: inset 0 1px #ffffff06, 0 14px 45px #0003;
+    }
+    .chart-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .chart-heading h2 { font-size: 14px; font-weight: 600; }
+    .chart-heading p { margin-top: 5px; color: var(--muted); font-size: 10px; }
+    .chart-period { padding: 6px 10px; border: 1px solid #9bd5d91b; border-radius: 9px; color: var(--accent); background: #9bd5d909; font-size: 10px; white-space: nowrap; }
+    .chart-plot { width: 100%; height: 190px; margin-top: 12px; overflow: visible; }
+    .chart-grid { stroke: #ffffff0c; stroke-width: 1; }
+    .chart-area { fill: url(#chart-fill); opacity: 0; animation: area-in .8s .65s ease forwards; }
+    .chart-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: line-in 1.35s .1s cubic-bezier(.2,.7,.2,1) forwards; filter: drop-shadow(0 0 6px #9bd5d955); }
+    .chart-dot { fill: #0a1114; stroke: var(--accent); stroke-width: 2.5; transform-box: fill-box; transform-origin: center; animation: dot-in .45s ease both; filter: drop-shadow(0 0 5px #9bd5d955); }
+    .chart-label { fill: #77868c; font: 10px Vazirmatn, sans-serif; text-anchor: middle; }
+    @keyframes line-in { to { stroke-dashoffset: 0; } }
+    @keyframes area-in { to { opacity: .5; } }
+    @keyframes dot-in { from { opacity: 0; transform: scale(.15); } to { opacity: 1; transform: scale(1); } }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 14px; margin-bottom: 15px; }
+    .section-head h2 { font-size: 16px; font-weight: 600; }
+    .section-head p { color: var(--muted); font-size: 11px; margin-top: 4px; }
+    .toolbar {
+      display: flex;
+      gap: 9px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .search {
+      flex: 1 1 250px;
+      max-width: 430px;
+      background: #0d1318;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 15px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      min-width: 180px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .search:focus { outline: none; border-color: #9bd5d977; box-shadow: 0 0 0 3px #9bd5d912; }
+    .table-wrap {
+      background: #0e1419;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: auto;
+    }
+    table { width: 100%; min-width: 760px; border-collapse: collapse; }
+    th {
+      background: #121a20;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 10px;
+      letter-spacing: .03em;
+      padding: 15px 17px;
+      text-align: right;
+      white-space: nowrap;
+    }
+    td {
+      padding: 15px 17px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.8;
+      vertical-align: top;
+      color: #d9e1e2;
+    }
+    tbody tr { transition: background .16s; }
+    tbody tr:hover td { background: var(--card-hover); }
+    td:nth-child(1), td:nth-child(3), td:nth-child(4) { white-space: nowrap; }
+    td:nth-child(6) { min-width: 210px; color: #aebbbf; }
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 5px 10px;
+      border: 1px solid #9bd5d91c;
+      border-radius: 8px;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+    .empty {
+      text-align: center;
+      padding: 74px 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .empty div { display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 15px; border: 1px solid var(--border); border-radius: 18px; background: #ffffff05; font-size: 26px; }
+    @media (max-width: 700px) {
+      .container { padding: 22px 16px 38px; }
+      .header { align-items: flex-start; margin-bottom: 24px; }
+      .header-actions { width: 100%; }
+      .header-actions .btn { flex: 1; }
+      .stats { grid-template-columns: 1fr; gap: 10px; margin-bottom: 25px; }
+      .dashboard-nav { width: 100%; margin-bottom: 22px; }
+      .dashboard-nav a { flex: 1; padding: 0 10px; font-size: 10px; }
+      .dashboard-nav a.active { font-size: 11px; }
+      .stat { min-height: 94px; padding: 16px 18px; }
+      .stat b { font-size: 25px; }
+      .stat-icon { flex-basis: 42px; height: 42px; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+      .chart-card { padding: 18px 14px 12px; margin-bottom: 24px; }
+      .chart-plot { height: 160px; }
+      .toolbar { display: grid; grid-template-columns: 1fr 1fr; }
+      .search { grid-column: 1 / -1; width: 100%; max-width: none; }
+      .toolbar .btn { width: 100%; padding: 10px 8px; font-size: 11px; }
+      .table-wrap { overflow: visible; background: transparent; border: 0; }
+      table { min-width: 0; display: block; }
+      thead { display: none; }
+      tbody { display: grid; gap: 11px; }
+      tbody tr { display: grid; padding: 5px 14px; border: 1px solid var(--border); border-radius: 15px; background: #10171d; }
+      td { display: grid; grid-template-columns: minmax(82px, 30%) 1fr; gap: 10px; padding: 9px 0; border: 0; font-size: 11px; white-space: normal !important; }
+      td::before { content: attr(data-label); color: var(--muted); font-size: 10px; }
+      td:nth-child(6) { min-width: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-delay: 0ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="login-wrapper" id="loginWrapper">
+    <div class="login-box">
+      <div class="logo">✳</div>
+      <h2>ورود به پنل</h2>
+      <p class="sub">هوراوند مهرگستر انرژی</p>
+      <input type="password" id="passInput" placeholder="رمز عبور" autocomplete="current-password">
+      <button class="btn" onclick="tryLogin()">ورود</button>
+      <div class="error" id="loginError"></div>
+      <p class="hint">ورود با رمز مدیریتی تنظیم‌شده روی سرور</p>
+    </div>
+  </div>
+
+  <div class="panel" id="panel">
+    <div class="container">
+      <nav class="dashboard-nav" aria-label="ناوبری پنل">
+        <a class="active" href="#overview">نمای کلی</a>
+        <a href="#requests">درخواست‌ها</a>
+        <a href="/">مشاهده سایت <span>↗</span></a>
+      </nav>
+      <div class="header">
+        <div class="header-title">
+          <span class="brand-mark">✳</span>
+          <div>
+            <p class="eyebrow">مدیریت ارتباط با همکاران</p>
+            <h1>درخواست‌های همکاری</h1>
+            <p class="sub">پنل مدیریت هوراوند مهرگستر</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a href="/" class="btn btn-outline" style="text-decoration:none;">بازگشت به سایت <span>↗</span></a>
+          <button class="btn btn-outline" onclick="logout()">خروج <span>⇥</span></button>
+        </div>
+      </div>
+
+      <div class="stats" id="overview">
+        <div class="stat"><span class="stat-icon">▤</span><div class="stat-copy"><b id="total">۰</b><span>مجموع درخواست‌ها</span></div></div>
+        <div class="stat"><span class="stat-icon">◷</span><div class="stat-copy"><b id="today">۰</b><span>درخواست‌های امروز</span></div></div>
+        <div class="stat"><span class="stat-icon">⌕</span><div class="stat-copy"><b id="filtered">۰</b><span>نتایج قابل نمایش</span></div></div>
+      </div>
+
+      <section class="chart-card" aria-labelledby="chartTitle">
+        <div class="chart-heading">
+          <div><h2 id="chartTitle">روند درخواست‌های همکاری</h2><p>تعداد درخواست‌های ثبت‌شده در روز</p></div>
+          <span class="chart-period">۷ روز اخیر</span>
+        </div>
+        <svg class="chart-plot" id="submissionsChart" viewBox="0 0 720 190" role="img" aria-label="نمودار تعداد درخواست‌ها در هفت روز اخیر"></svg>
+      </section>
+
+      <div class="section-head" id="requests"><div><h2>فهرست درخواست‌ها</h2><p>درخواست‌های ثبت‌شده از فرم همکاری سایت</p></div></div>
+      <div class="toolbar">
+        <input class="search" id="searchInput" placeholder="جست‌وجو در نام، شماره، ایمیل یا نوع همکاری..." oninput="filterTable()">
+        <button class="btn btn-outline" onclick="loadData()"><span>↻</span> بروزرسانی</button>
+        <button class="btn btn-outline" onclick="exportCSV()"><span>↓</span> دریافت CSV</button>
+        <button class="btn btn-danger" onclick="clearAll()"><span>⌫</span> پاک‌کردن همه</button>
+      </div>
+
+      <div class="table-wrap">
+        <div id="tableWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allData = [];
+
+    async function tryLogin() {
+      const button = document.querySelector(".login-box .btn");
+      const error = document.getElementById("loginError");
+      button.disabled = true;
+      error.textContent = "";
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({password: document.getElementById("passInput").value})
+        });
+        if (res.ok) showPanel();
+        else {
+          const result = await res.json().catch(() => ({}));
+          error.textContent = result.error || "ورود انجام نشد";
+        }
+      } catch (e) { error.textContent = "ارتباط با سرور برقرار نشد"; }
+      finally { button.disabled = false; }
+    }
+
+    async function logout() {
+      try { await fetch("/api/logout", {method: "POST"}); } catch(e) {}
+      location.reload();
+    }
+
+    function showPanel() {
+      document.getElementById("loginWrapper").style.display = "none";
+      document.getElementById("panel").style.display = "block";
+      loadData();
+    }
+
+    async function loadData() {
+      const res = await fetch("/api/cooperations");
+      if (res.status === 401) { location.reload(); return; }
+      if (!res.ok) { alert("خطا در دریافت داده"); return; }
+      allData = await res.json();
+      document.getElementById("total").textContent = allData.length.toLocaleString("fa-IR");
+      const currentDate = new Date();
+      const today = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, "0")}-${String(currentDate.getDate()).padStart(2, "0")}`;
+      const todayCount = allData.filter(i => {
+        if (!i.createdAt) return false;
+        const date = new Date(i.createdAt);
+        const key = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+        return key === today;
+      }).length;
+      document.getElementById("today").textContent = todayCount.toLocaleString("fa-IR");
+      renderChart(allData);
+      renderTable(allData);
+    }
+
+    function renderChart(items) {
+      const svg = document.getElementById("submissionsChart");
+      const namespace = "http://www.w3.org/2000/svg";
+      const createSvg = name => document.createElementNS(namespace, name);
+      const dates = [];
+      const counts = new Map();
+      const current = new Date();
+      current.setHours(12, 0, 0, 0);
+      for (let offset = 6; offset >= 0; offset--) {
+        const date = new Date(current);
+        date.setDate(date.getDate() - offset);
+        const key = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+        dates.push({date, key});
+        counts.set(key, 0);
+      }
+      items.forEach(item => {
+        if (!item.createdAt) return;
+        const date = new Date(item.createdAt);
+        const key = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+        if (counts.has(key)) counts.set(key, counts.get(key) + 1);
+      });
+
+      const width = 720;
+      const left = 30;
+      const right = 690;
+      const top = 18;
+      const bottom = 145;
+      const max = Math.max(1, ...counts.values());
+      const points = dates.map((entry, index) => ({
+        x: left + (right - left) * index / (dates.length - 1),
+        y: bottom - (bottom - top) * counts.get(entry.key) / max,
+        date: entry.date,
+        count: counts.get(entry.key)
+      }));
+      const lineData = points.map((point, index) => (index ? "L" : "M") + point.x + " " + point.y).join(" ");
+      const areaData = lineData + " L" + right + " " + bottom + " L" + left + " " + bottom + " Z";
+      svg.replaceChildren();
+
+      const defs = createSvg("defs");
+      const gradient = createSvg("linearGradient");
+      gradient.id = "chart-fill";
+      gradient.setAttribute("x1", "0"); gradient.setAttribute("y1", "0");
+      gradient.setAttribute("x2", "0"); gradient.setAttribute("y2", "1");
+      [["0%", "#9bd5d955"], ["100%", "#9bd5d900"]].forEach(([offset, color]) => {
+        const stop = createSvg("stop");
+        stop.setAttribute("offset", offset); stop.setAttribute("stop-color", color);
+        gradient.appendChild(stop);
+      });
+      defs.appendChild(gradient); svg.appendChild(defs);
+
+      [top, (top + bottom) / 2, bottom].forEach(y => {
+        const grid = createSvg("line");
+        grid.setAttribute("x1", left); grid.setAttribute("x2", right);
+        grid.setAttribute("y1", y); grid.setAttribute("y2", y);
+        grid.setAttribute("class", "chart-grid"); svg.appendChild(grid);
+      });
+
+      const area = createSvg("path");
+      area.setAttribute("d", areaData); area.setAttribute("class", "chart-area"); svg.appendChild(area);
+      const line = createSvg("path");
+      line.setAttribute("d", lineData); line.setAttribute("pathLength", "1");
+      line.setAttribute("class", "chart-line"); svg.appendChild(line);
+
+      points.forEach((point, index) => {
+        const dot = createSvg("circle");
+        dot.setAttribute("cx", point.x); dot.setAttribute("cy", point.y);
+        dot.setAttribute("r", "4.5"); dot.setAttribute("class", "chart-dot");
+        dot.style.animationDelay = (0.18 + index * 0.17) + "s";
+        const title = createSvg("title");
+        title.textContent = point.count.toLocaleString("fa-IR") + " درخواست";
+        dot.appendChild(title); svg.appendChild(dot);
+
+        const label = createSvg("text");
+        label.setAttribute("x", point.x); label.setAttribute("y", "177");
+        label.setAttribute("class", "chart-label");
+        label.textContent = new Intl.DateTimeFormat("fa-IR", {weekday: "short"}).format(point.date);
+        svg.appendChild(label);
+      });
+    }
+
+    function renderTable(list) {
+      document.getElementById("filtered").textContent = list.length.toLocaleString("fa-IR");
+      if (list.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "📭 درخواستی یافت نشد";
+        document.getElementById("tableWrap").replaceChildren(empty);
+        return;
+      }
+      const table = document.createElement("table");
+      const head = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+      ["تاریخ", "نام", "تماس", "ایمیل", "نوع همکاری", "توضیحات"].forEach(label => {
+        const cell = document.createElement("th"); cell.textContent = label; headerRow.appendChild(cell);
+      });
+      head.appendChild(headerRow); table.appendChild(head);
+      const body = document.createElement("tbody");
+      const labels = ["تاریخ", "نام", "تماس", "ایمیل", "نوع همکاری", "توضیحات"];
+      list.forEach(item => {
+        const row = document.createElement("tr");
+        const date = item.createdAt ? new Date(item.createdAt).toLocaleString("fa-IR") : "—";
+        [date, (item.firstName || "") + " " + (item.lastName || ""), item.phone, item.email || "—", item.type || "—", item.message || "—"].forEach((value, index) => {
+          const cell = document.createElement("td");
+          cell.dataset.label = labels[index];
+          if (index === 4) {
+            const badge = document.createElement("span");
+            badge.className = "badge";
+            badge.textContent = value || "—";
+            cell.appendChild(badge);
+          } else cell.textContent = value || "—";
+          row.appendChild(cell);
+        });
+        body.appendChild(row);
+      });
+      table.appendChild(body);
+      document.getElementById("tableWrap").replaceChildren(table);
+    }
+
+    function filterTable() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      if (!q) return renderTable(allData);
+      const filtered = allData.filter(i =>
+        (i.firstName + " " + i.lastName).toLowerCase().includes(q) ||
+        (i.phone || "").includes(q) ||
+        (i.email || "").toLowerCase().includes(q) ||
+        (i.type || "").toLowerCase().includes(q) ||
+        (i.message || "").toLowerCase().includes(q)
+      );
+      renderTable(filtered);
+    }
+
+    async function exportCSV() {
+      if (!allData.length) return alert("داده‌ای برای خروجی وجود ندارد");
+      let csv = "\uFEFFتاریخ,نام,نام خانوادگی,شماره تماس,ایمیل,نوع همکاری,توضیحات\n";
+      allData.forEach(i => {
+        const fields = [new Date(i.createdAt).toLocaleString("fa-IR"), i.firstName, i.lastName, i.phone, i.email, i.type, i.message];
+        csv += fields.map(value => {
+          const text = String(value || "");
+          const safe = /^[\t\r ]*[=+\-@]/.test(text) ? "'" + text : text;
+          return `"${safe.replace(/"/g, '""')}"`;
+        }).join(",") + "\n";
+      });
+      const blob = new Blob([csv], {type: "text/csv;charset=utf-8;"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "horavand-cooperations.csv";
+      a.click();
+    }
+
+    async function clearAll() {
+      if (!confirm("آیا مطمئن هستید که همه درخواست‌ها پاک شوند؟")) return;
+      const res = await fetch("/api/cooperations", {method: "DELETE"});
+      if (res.ok) loadData();
+    }
+
+    document.getElementById("passInput").addEventListener("keypress", e => {
+      if (e.key === "Enter") tryLogin();
+    });
+
+    document.querySelectorAll(".dashboard-nav a[href^='#']").forEach(link => {
+      link.addEventListener("click", () => {
+        document.querySelectorAll(".dashboard-nav a").forEach(item => item.classList.remove("active"));
+        link.classList.add("active");
+      });
+    });
+
+    fetch("/api/cooperations").then(res => { if (res.ok) showPanel(); }).catch(() => {});
+  </script>
+</body>
+</html>
